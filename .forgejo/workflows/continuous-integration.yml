@@ -100,31 +100,11 @@ jobs:
       - name: Fast-forward master to development and push
         if: steps.decide.outputs.promote == 'yes'
         env:
-          BOT_USER: atlas-service-bot
-          TOKEN: ${{ secrets.MERGE_TOKEN }}
-          SERVER: ${{ github.server_url }}
-          REPO: ${{ github.repository }}
+          PROMOTION_ACTOR: ${{ github.actor }}
         run: |
           set -eu
-          git config user.name  "$BOT_USER"
-          git config user.email "atlas-service-bot@local"
-
-          case "$SERVER" in
-            http://*)
-              SCHEME="http"
-              HOST="${SERVER#http://}"
-              ;;
-            https://*)
-              SCHEME="https"
-              HOST="${SERVER#https://}"
-              ;;
-            *)
-              SCHEME="https"
-              HOST="$SERVER"
-              ;;
-          esac
-
-          git remote set-url origin "${SCHEME}://${BOT_USER}:${TOKEN}@${HOST}/${REPO}.git"
+          git config user.name "$PROMOTION_ACTOR"
+          git config user.email "$PROMOTION_ACTOR@users.noreply.local"
 
           git fetch origin master development
           git checkout master

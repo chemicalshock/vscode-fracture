@@ -1,0 +1,20 @@
+name: Extension Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate extension JSON
+        run: |
+          node -e 'for (const file of process.argv.slice(1)) JSON.parse(require("node:fs").readFileSync(file, "utf8"))' \
+            package.json language-configuration.json syntaxes/fracture.tmLanguage.json \
+            snippets/fracture.code-snippets .vscode/launch.json .vscode/extensions.json
+      - run: npm test

@@ -15,7 +15,7 @@ const feature_off = no;
 let n: int = 10;
 let title: string = "Fracture";
 let alt: string = 'Language';
-let data = [1, 2, 3, name = "atlas"];
+let data = [1, 2, 3, name = "fracture"];
 
 f::hello {
   ['hello'] print;

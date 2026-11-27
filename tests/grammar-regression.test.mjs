@@ -89,3 +89,25 @@ test('numeric literals cover decimal, exponent, and radix forms', () => {
   assert.match('0o755', numbers);
   assert.match('1_000_000', numbers);
 });
+
+test('anonymous functions and repeat loops have contextual rules', () => {
+  assert.match('callback = f::[] {', re(repo.anonymousFunction.begin));
+  assert.match('callback = f::[value] -> int {', re(repo.anonymousFunction.begin));
+  assert.doesNotMatch('f::named [] {', re(repo.anonymousFunction.begin));
+  const [repeat, until] = repo.repeatUntil.patterns.map(rule => re(rule.match));
+  assert.match('repeat {', repeat);
+  assert.doesNotMatch('text:repeat', repeat);
+  assert.match('} until [done];', until);
+  assert.match('until [done];', until);
+});
+
+test('string byte escapes, calls, and nested properties are matched', () => {
+  const escapes = new RegExp(repo.doubleQuotedString.patterns[0].match, 'g');
+  assert.deepEqual('\\0\\xFF\\x0G'.match(escapes), ['\\0', '\\xFF']);
+  assert.match('[text] string::from_value,', re(repo.arrayFirstCall.match));
+  assert.match('[] coroutine::yield;', re(repo.arrayFirstCall.match));
+  assert.equal('outer.inner.count'.match(re(repo.propertyAccess.match))[2], 'inner');
+  assert.equal('outer.inner.count'.match(new RegExp(repo.propertyAccess.match, 'g')).length, 2);
+  assert.match('outer.inner:resume', re(repo.methodSuffix.match));
+  assert.equal('import string;'.match(re(repo.importStatement.match))[2], 'string');
+});

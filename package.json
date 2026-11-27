@@ -3,7 +3,7 @@
   "displayName": "Fracture Language Support",
   "description": "Syntax highlighting and editor support for the Fracture programming language.",
   "version": "0.0.1",
-  "publisher": "atlas",
+  "publisher": "chemical-shock",
   "license": "MIT",
   "engines": {
     "vscode": "^1.85.0"
