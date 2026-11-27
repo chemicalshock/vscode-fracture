@@ -18,6 +18,16 @@ The grammar is based on current Fracture tokenizer/parser behavior
 - call-site highlighting for array-first calls (`[args] fn;`) and pipeline chains (`... >> fn;`)
 - numeric literals including decimal, scientific notation, and radix forms (`0xff`, `0b1010`, `0o755`, `1_000_000`)
 
+## Install locally
+
+From this repository, run:
+
+```bash
+./install.sh
+```
+
+The script requires Node.js and copies the extension into `~/.vscode/extensions` by default. Pass `--extensions-dir PATH` to use another directory. Run **Developer: Reload Window** in VS Code, then open a `.f` or `.frac` file.
+
 ## Development
 
 1. Open this folder in VS Code.
