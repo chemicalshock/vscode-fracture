@@ -47,6 +47,6 @@ folder="$(node -e '
 
 destination="$extensions_dir/$folder"
 mkdir -p -- "$destination"
-cp -R -- "$source_dir"/{package.json,language-configuration.json,syntaxes,snippets} "$destination/"
+cp -R -- "$source_dir"/{package.json,language-configuration.json,extension.cjs,definitions.cjs,syntaxes,snippets} "$destination/"
 printf 'Installed Fracture Language Support in %s\n' "$destination"
 printf 'Reload the VS Code window to load the extension.\n'

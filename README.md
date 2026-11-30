@@ -6,6 +6,7 @@ VS Code language extension for the Fracture programming language.
 
 - Language registration for `.f` and `.frac`
 - Syntax highlighting via TextMate grammar
+- Ctrl+Click or F12 on a named function call or reference to jump to its definition in the current file
 - Line and block comments (`//`, `/* ... */`)
 - Bracket/quote auto-closing and basic indentation rules
 - Starter snippets for control-flow and common Fracture syntax
@@ -42,4 +43,4 @@ The script requires Node.js and copies the extension into `~/.vscode/extensions`
 
 ## Notes
 
-This is a language-support baseline (no LSP yet). Possible semantic checks, diagnostics, formatting, and go-to-definition in a follow-up via language-server.
+This is a language-support baseline (no LSP yet). A language server could add deeper semantic checks and diagnostics.
