@@ -28,6 +28,12 @@
       "include": "#repeatUntil"
     },
     {
+      "include": "#labelDeclaration"
+    },
+    {
+      "include": "#gotoStatement"
+    },
+    {
       "include": "#arrayFirstCall"
     },
     {
@@ -44,6 +50,12 @@
     },
     {
       "include": "#propertyAccess"
+    },
+    {
+      "include": "#contextualKeywords"
+    },
+    {
+      "include": "#wordOperators"
     },
     {
       "include": "#keywords"
@@ -155,24 +167,48 @@
     },
     "arrayFirstCall": {
       "name": "meta.call.array-first.fracture",
-      "match": "(\\])\\s*([A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*|:[A-Za-z_][A-Za-z0-9_]*)?)(?=\\s*(?:[;,)\\]}+*/%<>=!&|-]|$))",
+      "match": "(\\])\\s*(?:(?:([A-Za-z_][A-Za-z0-9_]*)(::)|([A-Za-z_][A-Za-z0-9_]*)(:)))?([A-Za-z_][A-Za-z0-9_]*)(?=\\s*(?:[;,)\\]}+*/%<>=!&|-]|$))",
       "captures": {
         "1": {
           "name": "punctuation.section.arguments.end.fracture"
         },
         "2": {
+          "name": "entity.name.namespace.fracture"
+        },
+        "3": {
+          "name": "punctuation.separator.namespace.fracture"
+        },
+        "4": {
+          "name": "variable.other.object.fracture"
+        },
+        "5": {
+          "name": "punctuation.separator.method.fracture"
+        },
+        "6": {
           "name": "support.function.call.fracture"
         }
       }
     },
     "chainCall": {
       "name": "meta.call.chain.fracture",
-      "match": "(>>)\\s*([A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*|:[A-Za-z_][A-Za-z0-9_]*)?)(?=\\s*(?:[;,)\\]}+*/%<>=!&|-]|$))",
+      "match": "(>>)\\s*(?:(?:([A-Za-z_][A-Za-z0-9_]*)(::)|([A-Za-z_][A-Za-z0-9_]*)(:)))?([A-Za-z_][A-Za-z0-9_]*)(?=\\s*(?:[;,)\\]}+*/%<>=!&|-]|$))",
       "captures": {
         "1": {
           "name": "keyword.operator.pipeline.fracture"
         },
         "2": {
+          "name": "entity.name.namespace.fracture"
+        },
+        "3": {
+          "name": "punctuation.separator.namespace.fracture"
+        },
+        "4": {
+          "name": "variable.other.object.fracture"
+        },
+        "5": {
+          "name": "punctuation.separator.method.fracture"
+        },
+        "6": {
           "name": "support.function.call.fracture"
         }
       }
@@ -219,9 +255,29 @@
         }
       }
     },
+    "contextualKeywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.fracture",
+          "match": "(?<![\\w:.])benchmark(?=[ \\t]*\\[)"
+        },
+        {
+          "name": "keyword.operator.fracture",
+          "match": "(?<![\\w:.])ref(?=[ \\t]+[A-Za-z_])"
+        },
+        {
+          "name": "keyword.declaration.fracture",
+          "match": "(?<![\\w:.])type(?=[ \\t]+[A-Za-z_][A-Za-z0-9_]*[ \\t]*\\{)"
+        }
+      ]
+    },
+    "wordOperators": {
+      "name": "keyword.operator.wordlike.fracture",
+      "match": "\\b(?:and|or|mod|in)\\b|(?<![\\w:.])(?:increase|decrease|of)\\b(?=[ \\t]*(?:[\\w\"'(]|[+-][ \\t]*[\\w.(]|\\.\\d)|[ \\t]+\\[)"
+    },
     "keywords": {
       "name": "keyword.control.fracture",
-      "match": "\\b(?:if|else|while|for|foreach|forever|do|ret|import|let|in|const|break|continue)\\b"
+      "match": "\\b(?:if|else|while|for|foreach|forever|do|ret|import|let|const|break|continue)\\b"
     },
     "types": {
       "name": "storage.type.fracture",
@@ -341,6 +397,33 @@
         },
         "2": {
           "name": "entity.name.function.method.fracture"
+        }
+      }
+    },
+    "labelDeclaration": {
+      "name": "meta.label.declaration.fracture",
+      "match": "(?<![\\w:.])(label)\\s+([A-Za-z_][A-Za-z_0-9]*)\\s*(:)(?!:)",
+      "captures": {
+        "1": {
+          "name": "keyword.control.fracture"
+        },
+        "2": {
+          "name": "entity.name.label.fracture"
+        },
+        "3": {
+          "name": "punctuation.definition.label.fracture"
+        }
+      }
+    },
+    "gotoStatement": {
+      "name": "meta.goto.fracture",
+      "match": "(?<![\\w:.])(goto)\\s+([A-Za-z_][A-Za-z_0-9]*)(?=\\s*;)",
+      "captures": {
+        "1": {
+          "name": "keyword.control.fracture"
+        },
+        "2": {
+          "name": "variable.other.label.fracture"
         }
       }
     }

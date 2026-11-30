@@ -33,6 +33,22 @@ test('array-first and chain call forms are matched', () => {
   assert.match('>> data:size;', chain);
 });
 
+test('qualified call captures give the namespace and member distinct scopes', () => {
+  const cases = [
+    [repo.arrayFirstCall, '[1] format::currency;', 2, 6],
+    [repo.chainCall, '>> format::currency;', 2, 6],
+    [repo.scopedFunction, 'percentage::of [75, 300]', 1, 3],
+  ];
+  for (const [rule, input, namespace, member] of cases) {
+    const match = input.match(re(rule.match));
+    const [qualifier, name] = input.includes('format') ? ['format', 'currency'] : ['percentage', 'of'];
+    assert.equal(match[namespace], qualifier);
+    assert.equal(match[member], name);
+    assert.equal(rule.captures[namespace].name, 'entity.name.namespace.fracture');
+    assert.match(rule.captures[member].name, /\.function\./);
+  }
+});
+
 test('keywords, constants, and types include agreed tokens', () => {
   const keywords = re(repo.keywords.match);
   const constants = re(repo.constants.match);
@@ -78,6 +94,33 @@ test('core operators are covered', () => {
   assert.match('||', operators);
 });
 
+test('word operators are matched in percentage and ordinary expressions', () => {
+  assert.equal(repo.wordOperators.name, 'keyword.operator.wordlike.fracture');
+  const operators = new RegExp(repo.wordOperators.match, 'g');
+  assert.deepEqual('subtotal decrease discount increase tax'.match(operators), ['decrease', 'increase']);
+  assert.deepEqual('15% of 200'.match(operators), ['of']);
+  assert.deepEqual('15% of(200)'.match(operators), ['of']);
+  assert.deepEqual('left and right or index mod size in values'.match(operators), ['and', 'or', 'mod', 'in']);
+
+  const operator = re(repo.wordOperators.match);
+  assert.doesNotMatch('let increase = 10;', operator);
+  assert.doesNotMatch('increase_total', operator);
+  assert.doesNotMatch('percentage::of [75, 300]', operator);
+  assert.doesNotMatch('record.decrease + 10', operator);
+  assert.doesNotMatch('20 % of[0]', operator);
+});
+
+test('contextual declarations, references, and benchmarks are matched', () => {
+  const [benchmark, reference, type] = repo.contextualKeywords.patterns.map(rule => re(rule.match));
+  assert.match('let timing = benchmark ["Checkout", 10] do {', benchmark);
+  assert.doesNotMatch('[timing] benchmark::report;', benchmark);
+  assert.match('let output = ref print;', reference);
+  assert.match('let sine = ref math::sin;', reference);
+  assert.doesNotMatch('let ref = 42;', reference);
+  assert.match('type Point {', type);
+  assert.doesNotMatch('value:type;', type);
+});
+
 test('numeric literals cover decimal, exponent, and radix forms', () => {
   const numbers = re(repo.numbers.match);
 
@@ -110,4 +153,14 @@ test('string byte escapes, calls, and nested properties are matched', () => {
   assert.equal('outer.inner.count'.match(new RegExp(repo.propertyAccess.match, 'g')).length, 2);
   assert.match('outer.inner:resume', re(repo.methodSuffix.match));
   assert.equal('import string;'.match(re(repo.importStatement.match))[2], 'string');
+});
+
+test('goto targets and colon-terminated label declarations are matched', () => {
+  const label = re(repo.labelDeclaration.match);
+  const jump = re(repo.gotoStatement.match);
+  assert.deepEqual('  label from_one:'.match(label).slice(1), ['label', 'from_one', ':']);
+  assert.deepEqual('  goto from_one;'.match(jump).slice(1), ['goto', 'from_one']);
+  assert.doesNotMatch('label from_one;', label);
+  assert.doesNotMatch('label from_one::', label);
+  assert.doesNotMatch('object:goto target;', jump);
 });
