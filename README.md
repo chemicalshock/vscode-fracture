@@ -13,6 +13,7 @@ VS Code language extension for the Fracture programming language.
 
 The grammar is based on current Fracture tokenizer/parser behavior
 - keywords like `if`, `for`, `foreach`, `do`, `ret`, `import`, `let`
+- contextual highlighting for `block do` and scoped-return snippets `blockret`, `ifret`, and `foreachret`
 - literals `true`, `false`, `yes`, `no`, `null`
 - operators including `>>`, `..`, `==`, `!=`, `<=`, `>=`, `&&`, `||`
 - Fracture call forms like `f::name`, `f::name [args]`, `f::name [] -> type`, `module::fn`, and `target:method`

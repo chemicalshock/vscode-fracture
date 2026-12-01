@@ -268,6 +268,10 @@
         {
           "name": "keyword.declaration.fracture",
           "match": "(?<![\\w:.])type(?=[ \\t]+[A-Za-z_][A-Za-z0-9_]*[ \\t]*\\{)"
+        },
+        {
+          "name": "keyword.control.fracture",
+          "match": "(?<![\\w:.&])block(?=[ \\t]+do\\b)"
         }
       ]
     },

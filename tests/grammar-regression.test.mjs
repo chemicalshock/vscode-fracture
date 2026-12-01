@@ -164,3 +164,16 @@ test('goto targets and colon-terminated label declarations are matched', () => {
   assert.doesNotMatch('label from_one::', label);
   assert.doesNotMatch('object:goto target;', jump);
 });
+
+test('block is highlighted only in the contextual block do form', () => {
+  const rule = repo.contextualKeywords.patterns.find(({ match }) => match.includes('block'));
+  const block = re(rule.match);
+  assert.match('let result = block do {', block);
+  assert.match('ret block\tdo {', block);
+  assert.doesNotMatch('let block = 1;', block);
+  assert.doesNotMatch('[] block;', block);
+  assert.doesNotMatch('thing.block do', block);
+  assert.doesNotMatch('thing:block do', block);
+  assert.doesNotMatch('&block do', block);
+  assert.doesNotMatch('block done', block);
+});

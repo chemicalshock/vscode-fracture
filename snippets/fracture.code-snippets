@@ -1,4 +1,37 @@
 {
+  "Result Block": {
+    "prefix": "blockret",
+    "body": [
+      "let ${1:result} = block do {",
+      "    ret ${2:value};",
+      "};"
+    ],
+    "description": "Return a value from a local block"
+  },
+  "Result Conditional": {
+    "prefix": "ifret",
+    "body": [
+      "let ${1:result} = if [${2:condition}] do {",
+      "    ret ${3:value};",
+      "} else do {",
+      "    ret ${4:null};",
+      "};"
+    ],
+    "description": "Assign the result of a conditional with two branches"
+  },
+  "Result Foreach": {
+    "prefix": "foreachret",
+    "body": [
+      "let ${1:result} = foreach [${2:items} -> ${3:item}] do {",
+      "    if [${4:condition}] do {",
+      "        ret ${3:item};",
+      "    }",
+      "} else do {",
+      "    ret ${5:null};",
+      "};"
+    ],
+    "description": "Find a matching item or return a fallback"
+  },
   "If Else": {
     "prefix": "ifelse",
     "body": [
