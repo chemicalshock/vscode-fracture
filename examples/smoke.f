@@ -8,17 +8,30 @@
 
 import math;
 import file;
+import script;
+import string;
 
-const feature_on = yes;
-const feature_off = no;
+import library [
+    linux = "libc.so.6",
+    macos = "libSystem.B.dylib",
+    windows = "msvcrt.dll"
+] as libc
+{
+    //!\brief Returns the length of a C string in bytes.
+    f::length [text: cstring] -> size_t as "strlen";
+}
 
-let n: int = 10;
-let title: string = "Fracture";
-let alt: string = 'Language';
+
+const feature_on = true;
+const feature_off = false;
+
+n: int = 10;
+title: string = "Fracture";
+alt: string = "Language";
 let data = [1, 2, 3, name = "fracture"];
 
 f::hello {
-  ['hello'] print;
+  ["hello"] print;
 }
 
 f::add [a, b] {
@@ -33,11 +46,11 @@ f::typed [] -> int {
 [data:size] print;
 
 ["sum", [n, 2] math::add] print;
-[alt] write >> print;
+[alt] string::from_value >> print;
 
 if [feature_on && !feature_off] do {
   ["enabled"] print;
-} else {
+} else do {
   ["disabled"] print;
 }
 
@@ -45,4 +58,14 @@ for [i in 1 .. 3] do {
   [i] print;
 }
 
-// End of smoke test.
+//
+//!\brief Doubles a value while demonstrating function attributes.
+//
+@trace(args, result)
+@profile
+f::twice [value]
+{
+    ret value + value;
+}
+
+[[6] twice, " ", ["Fracture"] libc::length, " ", [] script::path] print;

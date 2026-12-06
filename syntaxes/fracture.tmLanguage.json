@@ -13,6 +13,15 @@
       "include": "#strings"
     },
     {
+      "include": "#functionAttribute"
+    },
+    {
+      "include": "#namespaceDeclaration"
+    },
+    {
+      "include": "#moduleDeclaration"
+    },
+    {
       "include": "#anonymousFunction"
     },
     {
@@ -20,6 +29,12 @@
     },
     {
       "include": "#functionDeclaration"
+    },
+    {
+      "include": "#foreignImport"
+    },
+    {
+      "include": "#sourceImport"
     },
     {
       "include": "#importStatement"
@@ -90,6 +105,18 @@
     "comments": {
       "patterns": [
         {
+          "name": "comment.line.documentation.fracture",
+          "match": "(//!)(\\\\(?:brief|file|author|param|returns)\\b).*$",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.comment.fracture"
+            },
+            "2": {
+              "name": "keyword.other.documentation.fracture"
+            }
+          }
+        },
+        {
           "name": "comment.line.double-slash.fracture",
           "match": "//.*$"
         },
@@ -104,9 +131,6 @@
       "patterns": [
         {
           "include": "#doubleQuotedString"
-        },
-        {
-          "include": "#singleQuotedString"
         }
       ]
     },
@@ -121,20 +145,9 @@
         }
       ]
     },
-    "singleQuotedString": {
-      "name": "string.quoted.single.fracture",
-      "begin": "'",
-      "end": "'",
-      "patterns": [
-        {
-          "name": "constant.character.escape.fracture",
-          "match": "\\\\(?:x[0-9A-Fa-f]{2}|[0ntr\\\\\"'])"
-        }
-      ]
-    },
     "functionSignature": {
       "name": "meta.function.signature.fracture",
-      "match": "\\b(f::)([A-Za-z_][A-Za-z0-9_]*)(\\s*(\\[[^\\]]*\\]))?(\\s*(->)\\s*([A-Za-z_][A-Za-z0-9_]*))?(?=\\s*\\{)",
+      "match": "\\b(f::)((?:[A-Za-z_][A-Za-z0-9_]*::)*[A-Za-z_][A-Za-z0-9_]*)([ \\t]*(\\[[^\\]]*\\]))?([ \\t]*(->)[ \\t]*([A-Za-z_][A-Za-z0-9_]*))?(?=[ \\t]*(?:\\{|$))",
       "captures": {
         "1": {
           "name": "storage.type.function.fracture"
@@ -155,7 +168,7 @@
     },
     "functionDeclaration": {
       "name": "meta.function.declaration.fracture",
-      "match": "\\b(f::)([A-Za-z_][A-Za-z0-9_]*)\\b",
+      "match": "\\b(f::)((?:[A-Za-z_][A-Za-z0-9_]*::)*[A-Za-z_][A-Za-z0-9_]*)\\b",
       "captures": {
         "1": {
           "name": "storage.type.function.fracture"
@@ -167,7 +180,7 @@
     },
     "arrayFirstCall": {
       "name": "meta.call.array-first.fracture",
-      "match": "(\\])\\s*(?:(?:([A-Za-z_][A-Za-z0-9_]*)(::)|([A-Za-z_][A-Za-z0-9_]*)(:)))?([A-Za-z_][A-Za-z0-9_]*)(?=\\s*(?:[;,)\\]}+*/%<>=!&|-]|$))",
+      "match": "(\\])\\s*(?!do\\b(?!:))(?:(?:([A-Za-z_][A-Za-z0-9_]*)(::)|([A-Za-z_][A-Za-z0-9_]*)(:)))?([A-Za-z_][A-Za-z0-9_]*)(?=\\s*(?:[;,)\\]}+*/%<>=!&|-]|$))",
       "captures": {
         "1": {
           "name": "punctuation.section.arguments.end.fracture"
@@ -289,7 +302,7 @@
     },
     "constants": {
       "name": "constant.language.fracture",
-      "match": "\\b(?:true|false|yes|no|null)\\b"
+      "match": "\\b(?:true|false|null)\\b"
     },
     "builtins": {
       "name": "support.function.builtin.fracture",
@@ -366,7 +379,7 @@
     },
     "importStatement": {
       "name": "meta.import.fracture",
-      "match": "\\b(import)\\s+([A-Za-z_][A-Za-z0-9_]*)\\b",
+      "match": "\\b(import)\\s+(?!library\\b)([A-Za-z_][A-Za-z0-9_]*)\\b",
       "captures": {
         "1": {
           "name": "keyword.control.fracture"
@@ -430,6 +443,177 @@
           "name": "variable.other.label.fracture"
         }
       }
+    },
+    "functionAttribute": {
+      "name": "meta.function.attribute.fracture",
+      "match": "(?<![\\w:.])(@)(trace|profile|deprecated)\\b",
+      "captures": {
+        "1": {
+          "name": "punctuation.definition.annotation.fracture"
+        },
+        "2": {
+          "name": "storage.modifier.attribute.fracture"
+        }
+      }
+    },
+    "namespaceDeclaration": {
+      "name": "meta.namespace.declaration.fracture",
+      "match": "(?<![\\w:.])(namespace|alias)[ \\t]+((?:[A-Za-z_][A-Za-z0-9_]*::)*[A-Za-z_][A-Za-z0-9_]*)\\b",
+      "captures": {
+        "1": {
+          "name": "keyword.declaration.fracture"
+        },
+        "2": {
+          "name": "entity.name.namespace.fracture"
+        }
+      }
+    },
+    "moduleDeclaration": {
+      "name": "meta.module.declaration.fracture",
+      "match": "\\b(module)(::)([A-Za-z_][A-Za-z0-9_]*)\\b",
+      "captures": {
+        "1": {
+          "name": "keyword.declaration.fracture"
+        },
+        "2": {
+          "name": "punctuation.separator.namespace.fracture"
+        },
+        "3": {
+          "name": "entity.name.namespace.fracture"
+        }
+      }
+    },
+    "sourceImport": {
+      "name": "meta.import.source.fracture",
+      "match": "\\b(import)[ \\t]+(\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*')[ \\t]+(as)[ \\t]+([A-Za-z_][A-Za-z0-9_]*)\\b",
+      "captures": {
+        "1": {
+          "name": "keyword.control.fracture"
+        },
+        "2": {
+          "name": "string.quoted.fracture"
+        },
+        "3": {
+          "name": "keyword.control.fracture"
+        },
+        "4": {
+          "name": "entity.name.namespace.fracture"
+        }
+      }
+    },
+    "foreignImport": {
+      "name": "meta.import.library.fracture",
+      "begin": "\\b(import)[ \\t]+(library)\\b",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.control.fracture"
+        },
+        "2": {
+          "name": "keyword.declaration.fracture"
+        }
+      },
+      "end": "(?<=\\})|(?=;)",
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#strings"
+        },
+        {
+          "match": "\\b(as)[ \\t]+([A-Za-z_][A-Za-z0-9_]*)\\b",
+          "captures": {
+            "1": {
+              "name": "keyword.control.fracture"
+            },
+            "2": {
+              "name": "entity.name.namespace.fracture"
+            }
+          }
+        },
+        {
+          "name": "support.constant.platform.fracture",
+          "match": "\\b(?:linux|macos|windows)(?=[ \\t]*=)"
+        },
+        {
+          "include": "#foreignAbi"
+        },
+        {
+          "name": "meta.import.library.declarations.fracture",
+          "begin": "\\{",
+          "end": "\\}",
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#strings"
+            },
+            {
+              "include": "#foreignStruct"
+            },
+            {
+              "include": "#functionDeclaration"
+            },
+            {
+              "include": "#foreignAbi"
+            },
+            {
+              "include": "#foreignType"
+            },
+            {
+              "name": "keyword.control.fracture",
+              "match": "\\bas\\b(?=[ \\t]*[\\\"'])"
+            },
+            {
+              "name": "keyword.operator.fracture",
+              "match": "->|\\.\\.\\.|\\*"
+            },
+            {
+              "include": "#punctuation"
+            }
+          ]
+        }
+      ]
+    },
+    "foreignAbi": {
+      "match": "\\b(abi)[ \\t]+([A-Za-z_][A-Za-z0-9_]*)\\b",
+      "captures": {
+        "1": {
+          "name": "keyword.control.fracture"
+        },
+        "2": {
+          "name": "support.constant.abi.fracture"
+        }
+      }
+    },
+    "foreignStruct": {
+      "name": "meta.struct.native.fracture",
+      "begin": "\\b(struct)[ \\t]+([A-Za-z_][A-Za-z0-9_]*)\\b",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.declaration.fracture"
+        },
+        "2": {
+          "name": "entity.name.type.fracture"
+        }
+      },
+      "end": "\\}",
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "include": "#foreignType"
+        },
+        {
+          "include": "#punctuation"
+        }
+      ]
+    },
+    "foreignType": {
+      "name": "storage.type.native.fracture",
+      "match": "\\b(?:u?int(?:8|16|32|64)|float(?:32|64)|size_t|pointer|cstring|void)\\b(?![ \\t]*:)"
     }
   }
 }

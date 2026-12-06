@@ -33,6 +33,21 @@ test('array-first and chain call forms are matched', () => {
   assert.match('>> data:size;', chain);
 });
 
+test('do keeps its keyword scope when the opening brace starts the next line', () => {
+  const keyword = re(repo.keywords.match);
+  const arrayFirst = re(repo.arrayFirstCall.match);
+
+  for (const header of ['if [ready] do', 'while [ready] do', 'for [item in items] do']) {
+    assert.equal(header.match(keyword)?.[0], header.split(' ')[0]);
+    assert.match(header, /\bdo$/);
+    assert.match('do', keyword);
+    assert.doesNotMatch(header, arrayFirst);
+  }
+
+  assert.match('[value] done', arrayFirst);
+  assert.match('[value] do::work', arrayFirst);
+});
+
 test('qualified call captures give the namespace and member distinct scopes', () => {
   const cases = [
     [repo.arrayFirstCall, '[1] format::currency;', 2, 6],
@@ -60,8 +75,8 @@ test('keywords, constants, and types include agreed tokens', () => {
   assert.match('break', keywords);
   assert.match('continue', keywords);
 
-  assert.match('yes', constants);
-  assert.match('no', constants);
+  assert.match('true', constants);
+  assert.match('false', constants);
   assert.match('null', constants);
 
   assert.match('int', types);
@@ -71,14 +86,13 @@ test('keywords, constants, and types include agreed tokens', () => {
 
 test('comment and string rules include configured syntax', () => {
   const commentPatterns = repo.comments.patterns;
-  const lineComment = re(commentPatterns[0].match);
-  const blockCommentBegin = re(commentPatterns[1].begin);
+  const lineComment = re(commentPatterns.find(({ name }) => name === 'comment.line.double-slash.fracture').match);
+  const blockCommentBegin = re(commentPatterns.find(({ name }) => name === 'comment.block.fracture').begin);
 
   assert.match('// comment', lineComment);
   assert.match('/*', blockCommentBegin);
 
   assert.equal(repo.doubleQuotedString.begin, '"');
-  assert.equal(repo.singleQuotedString.begin, "'");
 });
 
 test('core operators are covered', () => {
@@ -176,4 +190,36 @@ test('block is highlighted only in the contextual block do form', () => {
   assert.doesNotMatch('thing:block do', block);
   assert.doesNotMatch('&block do', block);
   assert.doesNotMatch('block done', block);
+});
+
+test('attributes, qualified declarations, and documentation comments are highlighted', () => {
+  const attribute = re(repo.functionAttribute.match);
+  for (const source of ['@trace(args, result)', '@profile', '@deprecated("Use sum")']) {
+    assert.match(source, attribute);
+  }
+  assert.doesNotMatch('@trace_more', attribute);
+  assert.match('f::maths::sum [n]', re(repo.functionSignature.match));
+  assert.match('module::glfw', re(repo.moduleDeclaration.match));
+  assert.match('namespace graphics', re(repo.namespaceDeclaration.match));
+  assert.match('alias draw = graphics;', re(repo.namespaceDeclaration.match));
+  const documentation = repo.comments.patterns.find(({ name }) => name === 'comment.line.documentation.fracture');
+  assert.match(String.raw`//!\brief Documents a declaration.`, re(documentation.match));
+});
+
+test('native imports and source imports have distinct highlighting', () => {
+  const sourceImport = re(repo.sourceImport.match);
+  assert.deepEqual('import "glfw.frac" as glfw;'.match(sourceImport).slice(1),
+    ['import', '"glfw.frac"', 'as', 'glfw']);
+  assert.match('import "modules/helpers.frac" as helpers;', sourceImport);
+
+  const nativeImport = re(repo.foreignImport.begin);
+  assert.match('import library "script:lib/example.so" as native', nativeImport);
+  assert.match('import library [', nativeImport);
+  assert.doesNotMatch('import library [', re(repo.importStatement.match));
+  assert.match('abi win64', re(repo.foreignAbi.match));
+  assert.match('struct Point', re(repo.foreignStruct.begin));
+
+  const nativeType = new RegExp(repo.foreignType.match, 'g');
+  assert.deepEqual('f::read [output: pointer*, length: size_t] -> int32;'.match(nativeType),
+    ['pointer', 'size_t', 'int32']);
 });

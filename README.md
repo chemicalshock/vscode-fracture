@@ -9,16 +9,24 @@ VS Code language extension for the Fracture programming language.
 - Ctrl+Click or F12 on a named function call or reference to jump to its definition in the current file
 - Line and block comments (`//`, `/* ... */`)
 - Bracket/quote auto-closing and basic indentation rules
-- Starter snippets for control-flow and common Fracture syntax
+- Snippets for control flow, source and native imports, function attributes, input, and native pointer calls
+- Function and file documentation comments, including `//!\brief`
 
 The grammar is based on current Fracture tokenizer/parser behavior
 - keywords like `if`, `for`, `foreach`, `do`, `ret`, `import`, `let`
 - contextual highlighting for `block do` and scoped-return snippets `blockret`, `ifret`, and `foreachret`
-- literals `true`, `false`, `yes`, `no`, `null`
+- function annotations `@trace`, `@profile`, and `@deprecated`
+- namespace and module declarations, quoted module imports, and native library declarations with platform maps and ABI types
+- literals `true`, `false`, and `null`
 - operators including `>>`, `..`, `==`, `!=`, `<=`, `>=`, `&&`, `||`
 - Fracture call forms like `f::name`, `f::name [args]`, `f::name [] -> type`, `module::fn`, and `target:method`
 - call-site highlighting for array-first calls (`[args] fn;`) and pipeline chains (`... >> fn;`)
 - numeric literals including decimal, scientific notation, and radix forms (`0xff`, `0b1010`, `0o755`, `1_000_000`)
+
+The `importsrc` snippet works for both project modules and SDK modules such as
+`import "glfw.frac" as glfw;`. Use `importlib` for FFI declarations and
+`fficallpointer` for addresses returned by native libraries. The CLI controls
+module lookup and FFI availability.
 
 ## Install locally
 
